@@ -106,7 +106,14 @@ describe("DataStore normalization", () => {
     expect(() => normalizeDateToIso("2026-13-01")).toThrow();
     expect(() => normalizeDateToIso("12-17-2026")).toThrow();
     expect(() => parseInstantMs("2026-12-25T10:00:00")).toThrow();
+    expect(() => parseInstantMs("2026-02-30T10:00:00+05:30")).toThrow();
+    expect(() => parseInstantMs("2026-12-28 17:30:00+05:30")).toThrow();
+    expect(() => parseInstantMs("2026-12-28T25:00:00+05:30")).toThrow();
+    expect(() => parseInstantMs("2026-12-28T17:30:00+24:00")).toThrow();
     expect(() => parseInstantMs("not-a-dateZ")).toThrow();
+    expect(parseInstantMs("2026-12-28T17:30+05:30")).toBe(
+      Date.parse("2026-12-28T12:00:00Z"),
+    );
   });
 
   it("appends actions to JSONL and clears state + log on reset()", () => {

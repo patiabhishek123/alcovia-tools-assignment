@@ -563,6 +563,30 @@ describe("tools & policies", () => {
           }),
         "invalid_request",
       );
+
+      expectToolError(
+        () =>
+          executeTool(store, "reschedule_session", {
+            caller_id: "P014",
+            role: "parent",
+            args: { session_id: "S005", new_datetime: "2027-02-30T17:30:00+05:30" },
+          }),
+        "invalid_request",
+      );
+    });
+
+    it("rejects rescheduling when the student status is paused", () => {
+      store.students.get("ST014")!.status = "paused";
+      const err = expectToolError(
+        () =>
+          executeTool(store, "reschedule_session", {
+            caller_id: "P014",
+            role: "parent",
+            args: { session_id: "S005", new_datetime: "2026-12-28T17:30:00+05:30" },
+          }),
+        "invalid_request",
+      );
+      expect(err.message).toContain("paused");
     });
   });
 
