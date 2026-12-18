@@ -640,5 +640,49 @@ describe("tools & policies", () => {
         "not_found",
       );
     });
+
+    it("refuses unauthorized write actions without modifying state or writing to actions_log.jsonl", () => {
+      expectToolError(
+        () =>
+          executeTool(store, "reschedule_session", {
+            caller_id: "P001",
+            role: "parent",
+            args: {
+              session_id: "S005",
+              new_datetime: "2026-12-28T17:30:00+05:30",
+            },
+          }),
+        "forbidden",
+      );
+      expectToolError(
+        () =>
+          executeTool(store, "escalate_to_coach", {
+            caller_id: "ST001",
+            role: "teen",
+            args: {
+              student_id: "ST002",
+              reason: "mentor_change",
+              summary: "Unauthorized escalation attempt.",
+            },
+          }),
+        "forbidden",
+      );
+      expectToolError(
+        () =>
+          executeTool(store, "log_feedback", {
+            caller_id: "C01",
+            role: "coach",
+            args: {
+              student_id: "ST003",
+              text: "Unauthorized feedback for another coach's student.",
+            },
+          }),
+        "forbidden",
+      );
+
+      expect(store.sessions.get("S005")?.start).toBe("2026-12-29T16:30:00+05:30");
+      expect(store.actionLogs).toHaveLength(0);
+      expect(fs.existsSync(logPath)).toBe(false);
+    });
   });
 });
